@@ -1,0 +1,27 @@
+# Environment
+.env
+*.env.local
+
+# Data
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Node / Expo
+node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+npm-debug.log*
+
+# Archives
+*.tar
+*.tar.gz
+
+# OS / editors
+.idea/
+.vscode/
