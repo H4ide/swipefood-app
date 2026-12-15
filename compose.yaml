@@ -1,0 +1,8 @@
+# Tests: docker compose --progress quiet run --rm --build test
+services:
+  test:
+    build: ./backend
+    volumes:
+      - ./backend:/src:ro # code: changes need no rebuild
+      - ./data:/data:ro # CSV
+    command: python -m pytest -v -p no:cacheprovider

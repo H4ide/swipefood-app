@@ -66,7 +66,6 @@ class Category(BaseModel):
 
     id: int
     name: str
-    product_count: int
 
 
 class Product(BaseModel):
@@ -86,7 +85,6 @@ class Aisle(BaseModel):
 
     id: int
     name: str
-    product_count: int
     products: list[Product]  # first 5 in database order, the rest via "show all"
 
 
@@ -140,7 +138,7 @@ class OrderSummary(BaseModel):
 
     number: int  # 1 = first order of the user
     item_count: int
-    total: float
+    total_price: float
     preview: list[str]  # first two product names
 
 
@@ -148,7 +146,7 @@ class OrderDetail(BaseModel):
     """Order page. Reorder puts items into the cart."""
 
     number: int
-    total: float
+    total_price: float
     items: list[Product]  # quantity is always 1
 
 
