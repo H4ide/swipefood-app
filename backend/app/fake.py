@@ -131,7 +131,18 @@ def category_detail(category_id: int) -> CategoryDetail | None:
 
 def aisle_products(aisle_id: int, offset: int, limit: int) -> Page[Product] | None:
     """/api/aisles/{id}/products?offset&limit -> show all: products of one aisle, by parts."""
-    raise NotImplementedError
+    aisle_names = read_aisle_names()
+    if aisle_id not in aisle_names:
+        return None
+    category_names = read_category_names()
+
+    found = []  # all products of this aisle, in CSV order
+    for row in read_csv(PRODUCTS_FILE):
+        if int(row["aisle_id"]) == aisle_id:
+            found.append(make_product(row, category_names, aisle_names))
+
+    part = found[offset : offset + limit]  # skip offset, take limit
+    return Page[Product](items=part, total=len(found), offset=offset, limit=limit)
 
 
 def product(product_id: int) -> Product | None:

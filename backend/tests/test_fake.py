@@ -46,3 +46,34 @@ def test_category_detail_5_products_of_this_category():
 
 def test_unknown_category():
     assert fake.category_detail(999) is None
+
+
+def test_aisle_products_first_part():
+    page = fake.aisle_products(24, offset=0, limit=20)
+    assert page.total == 382
+    assert len(page.items) == 20
+    assert page.items[0].name == "Organic Lemons"
+    for item in page.items:
+        assert item.aisle_id == 24
+
+
+def test_aisle_products_next_part():
+    page = fake.aisle_products(24, offset=20, limit=20)
+    assert len(page.items) == 20
+    assert page.items[0].name == "Whole Cantaloupe"
+
+
+def test_aisle_products_last_part():
+    page = fake.aisle_products(24, offset=380, limit=20)
+    assert len(page.items) == 2  # 382 total
+    assert page.items[1].name == "Frozen Organic Strawberries"
+
+
+def test_aisle_products_after_the_end():
+    page = fake.aisle_products(24, offset=400, limit=20)
+    assert page.items == []
+    assert page.total == 382
+
+
+def test_unknown_aisle():
+    assert fake.aisle_products(999, offset=0, limit=20) is None
