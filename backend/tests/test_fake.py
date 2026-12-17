@@ -1,6 +1,6 @@
 """Tests of fake.py. Run: docker compose --progress quiet run --rm --build test"""
 
-from app import fake
+from app import fake, fake_models
 
 
 # Catalog
@@ -77,3 +77,120 @@ def test_aisle_products_after_the_end():
 
 def test_unknown_aisle():
     assert fake.aisle_products(999, offset=0, limit=20) is None
+
+
+# Search
+
+
+def test_search_products():
+    result = fake.search("ban", offset=0, limit=20)
+    assert result.products.total == 546
+    assert len(result.products.items) == 20
+    for item in result.products.items:
+        assert "ban" in item.name.lower()
+
+
+def test_search_case_does_not_matter():
+    assert fake.search("BAN", offset=0, limit=20) == fake.search("ban", offset=0, limit=20)
+
+
+def test_search_categories():
+    result = fake.search("dairy", offset=0, limit=20)
+    assert len(result.categories) == 1
+    assert result.categories[0].name == "dairy eggs"
+
+
+def test_search_nothing_found():
+    result = fake.search("qqqqq123123123", offset=0, limit=20)
+    assert result.categories == []
+    assert result.products.items == []
+    assert result.products.total == 0
+
+
+# Users
+
+USER_1_ORDERS = 4 + 1 % 97  # formula from fake.user(): 4 + user_id % 97
+
+
+def test_user():
+    assert fake.user(1).order_count == USER_1_ORDERS
+    assert fake.user(206209).id == 206209  # last user
+
+
+def test_unknown_user():
+    assert fake.user(0) is None
+
+
+def test_users_start_with_query():
+    page = fake.users(12, offset=0, limit=3)
+    assert page.total == 1 + 10 + 100 + 1000 + 10000  # 12, 12x, 12xx, 12xxx, 12xxxx
+    assert [user.id for user in page.items] == [12, 120, 121]
+
+
+def test_users_nothing_found():
+    assert fake.users(999999, offset=0, limit=20).total == 0
+
+
+# Orders
+
+
+def test_orders_newest_first():
+    page = fake.orders(1, offset=0, limit=20)
+    assert page.total == USER_1_ORDERS
+    newest_first = list(range(USER_1_ORDERS, 0, -1))  # 5, 4, 3, 2, 1
+    assert [order.number for order in page.items] == newest_first
+
+
+def test_orders_next_part():
+    page = fake.orders(1, offset=USER_1_ORDERS - 2, limit=20)  # skip all but the last two
+    assert page.total == USER_1_ORDERS
+    assert [order.number for order in page.items] == [2, 1]
+
+
+def test_order_same_as_in_list():
+    for summary in fake.orders(1, offset=0, limit=20).items:
+        detail = fake.order(1, summary.number)
+        assert len(detail.items) == summary.item_count
+        assert detail.total_price == summary.total_price
+        assert [item.name for item in detail.items[:2]] == summary.preview
+
+
+def test_unknown_order():
+    assert fake.orders(0, offset=0, limit=20) is None
+    assert fake.order(0, 1) is None
+    assert fake.order(1, 0) is None
+    assert fake.order(1, USER_1_ORDERS + 1) is None
+
+
+# Swipe
+
+
+def test_one_default_model():
+    defaults = [model.id for model in fake.rec_models() if model.is_default]
+    assert defaults == [fake_models.DEFAULT_MODEL]
+
+
+def test_layout_21_categories_10_cards():
+    for model in fake.rec_models():
+        layout = fake.layout(1, model.id)
+        assert len(layout.categories) == 21
+        for block in layout.categories:
+            product_ids = set()
+            for item in block.products:
+                assert item.category_id == block.category.id
+                product_ids.add(item.id)
+            assert len(product_ids) == 10  # no repeats
+
+
+def test_layout_first_same_for_all_users():
+    assert fake.layout(1, "first") == fake.layout(2, "first")
+
+
+def test_layout_random_own_for_each_user():
+    assert fake.layout(1, "random") == fake.layout(1, "random")
+    assert fake.layout(1, "random") != fake.layout(2, "random")
+
+
+def test_unknown_layout():
+    assert fake.layout(0, "first") is None
+    assert fake.layout(1, "unknown") is None
