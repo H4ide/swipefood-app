@@ -1,4 +1,4 @@
-"""Tests of fake.py. Run: docker compose --progress quiet run --rm --build test"""
+"""Tests of fake.py. Run: docker compose --progress quiet run --rm --build backend-test"""
 
 from app import fake, fake_models
 

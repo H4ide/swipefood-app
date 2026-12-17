@@ -1,8 +1,28 @@
-# Tests: docker compose --progress quiet run --rm --build test
+# Start everything:    docker compose up --build            -> http://localhost:8080/docs (tests are not started)
+# Start only backend:  docker compose up --build backend
+# Test only backend:   docker compose --progress quiet run --rm --build backend-test   (server is not started)
+# Stop everything:     docker compose down
+
 services:
-  test:
-    build: ./backend
+  backend:
+    build:
+      context: ./backend
+      target: backend
+    ports:
+      # address : port on this computer : port inside Docker
+      # change only in .env; 127.0.0.1 = open only on this computer
+      - "${PUBLIC_BIND:-127.0.0.1}:${PUBLIC_PORT:-8080}:8000"
     volumes:
-      - ./backend:/src:ro # code: changes need no rebuild
-      - ./data:/data:ro # CSV
+      - ./backend/app:/src/app:ro
+      - ./data:/data:ro
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload # reload: restart when code changes
+
+  backend-test:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: backend-test
+    volumes:
+      - ./backend:/src:ro
+      - ./data:/data:ro
     command: python -m pytest -v -p no:cacheprovider

@@ -1,5 +1,10 @@
-# Python + packages. Rebuilt only when requirements change; code and data are mounted.
-FROM python:3.14-slim
+# Server
+FROM python:3.14-slim AS backend
 WORKDIR /src
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Tests
+FROM backend AS backend-test
+COPY requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
