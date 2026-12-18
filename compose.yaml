@@ -1,17 +1,32 @@
 # Start everything:    docker compose up --build            -> http://localhost:8080/docs (tests are not started)
 # Start only backend:  docker compose up --build backend
 # Test only backend:   docker compose --progress quiet run --rm --build backend-test   (server is not started)
-# Stop everything:     docker compose down
+# Look at database:    docker compose up postgres adminer   -> http://localhost:8082 (server: postgres; user, password and database: swipefood)
+# Stop everything:     docker compose down                  (database stays, add -v to delete it)
 
 services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: swipefood
+      POSTGRES_PASSWORD: swipefood
+      POSTGRES_DB: swipefood
+    volumes:
+      - db:/var/lib/postgresql
+
+  # Database in the browser, only for development, locally.
+  adminer:
+    profiles: [tools]
+    image: adminer:6
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
+
   backend:
     build:
       context: ./backend
       target: backend
     ports:
-      # address : port on this computer : port inside Docker
-      # change only in .env; 127.0.0.1 = open only on this computer
-      - "${PUBLIC_BIND:-127.0.0.1}:${PUBLIC_PORT:-8080}:8000"
+      - "${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-8080}:8000"
     volumes:
       - ./backend/app:/src/app:ro
       - ./data:/data:ro
@@ -26,3 +41,6 @@ services:
       - ./backend:/src:ro
       - ./data:/data:ro
     command: python -m pytest -v -p no:cacheprovider
+
+volumes:
+  db:

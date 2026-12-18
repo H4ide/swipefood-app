@@ -19,6 +19,10 @@ def get_json(path):
 # Right answers
 
 
+def test_hello():
+    assert get_json("/api/hello") == {"message": "Hello World"}
+
+
 def test_categories():
     categories = get_json("/api/categories")
     assert len(categories) == 21

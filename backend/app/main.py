@@ -38,6 +38,14 @@ def found(result):
     return result
 
 
+# Check that server works
+
+
+@app.get("/api/hello")
+def get_hello() -> dict[str, str]:
+    return {"message": "Hello World"}
+
+
 # Home tab
 
 
