@@ -1,7 +1,7 @@
 # Start everything:    docker compose up --build            -> http://localhost:8080/docs (tests are not started)
 # Start only backend:  docker compose up --build backend
 # Test only backend:   docker compose --progress quiet run --rm --build backend-test   (server is not started)
-# Look at database:    docker compose up postgres adminer   -> http://localhost:8082 (server: postgres; user, password and database: swipefood)
+# Look at database:    -> http://localhost:8082 (server: postgres | user:swipefood | password:swipefood | database:swipefood)
 # Stop everything:     docker compose down                  (database stays, add -v to delete it)
 
 services:
@@ -13,10 +13,11 @@ services:
       POSTGRES_DB: swipefood
     volumes:
       - db:/var/lib/postgresql
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - ./data:/data:ro
 
   # Database in the browser, only for development, locally.
   adminer:
-    profiles: [tools]
     image: adminer:6
     ports:
       - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
@@ -32,6 +33,7 @@ services:
       - ./data:/data:ro
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload # reload: restart when code changes
 
+# test starts, run and shut down after automatically.
   backend-test:
     profiles: [test]
     build:
