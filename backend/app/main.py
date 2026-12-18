@@ -10,7 +10,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 
-from app import fake as data  # real data later: change only this line
+from app import db as data
 from app.schemas import (
     Category,
     CategoryDetail,
