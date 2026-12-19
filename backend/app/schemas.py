@@ -30,9 +30,6 @@ Account tab
   Account (shows current model name)    /rec-models                          list[RecModel]
   Account > order history               /users/{id}/orders?offset&limit      Page[OrderSummary]
 
-No screen
-  docker check                          /health                              Health
-
 Params:
   {id}, {number}   number in the path, e.g. /products/24852
   offset, limit    long lists by parts: skip `offset`, take `limit` (default 0 and 20, limit <= 100)
@@ -175,13 +172,3 @@ class Layout(BaseModel):
     """Swipe for one user and one model (both are in the request)."""
 
     categories: list[LayoutCategory]  # in display order
-
-
-# Service
-
-
-class Health(BaseModel):
-    """Server check, used by docker."""
-
-    version: str
-    db: bool  # can the server reach the database

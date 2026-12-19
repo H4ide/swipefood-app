@@ -11,6 +11,10 @@ services:
       POSTGRES_USER: swipefood
       POSTGRES_PASSWORD: swipefood
       POSTGRES_DB: swipefood
+    healthcheck:
+      test: pg_isready -h localhost -U swipefood -d swipefood
+      interval: 5s
+      retries: 60
     volumes:
       - db:/var/lib/postgresql
       - ./db:/docker-entrypoint-initdb.d:ro
@@ -23,6 +27,9 @@ services:
       - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
 
   backend:
+    depends_on:
+      postgres:
+        condition: service_healthy
     build:
       context: ./backend
       target: backend
@@ -34,6 +41,9 @@ services:
 
 # test starts, run and shut down after automatically.
   backend-test:
+    depends_on:
+      postgres:
+        condition: service_healthy
     profiles: [test]
     build:
       context: ./backend
