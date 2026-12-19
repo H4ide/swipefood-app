@@ -39,14 +39,14 @@ DELETE FROM all_orders
 WHERE eval_set = 'test';
 -- 2-3.
 CREATE TEMP TABLE some_users AS
-SELECT user_id, count(*) AS order_count
+SELECT user_id, count(*) AS total_orders
 FROM all_orders
 WHERE user_id <= (SELECT count(DISTINCT user_id) * 0.1 FROM all_orders)
 GROUP BY user_id
 HAVING count(*) BETWEEN 3 AND 50;
 -- 4.
 CREATE TEMP TABLE user_orders AS
-SELECT all_orders.order_id, some_users.user_id, some_users.order_count, all_orders.order_number
+SELECT all_orders.order_id, some_users.user_id, some_users.total_orders, all_orders.order_number
 FROM some_users
 JOIN all_orders ON all_orders.user_id = some_users.user_id;
 -- 5.
@@ -54,7 +54,7 @@ CREATE TEMP TABLE common_products AS
 SELECT all_order_products.product_id
 FROM all_order_products
 JOIN user_orders ON user_orders.order_id = all_order_products.order_id
-WHERE user_orders.order_number < user_orders.order_count
+WHERE user_orders.order_number < user_orders.total_orders
 GROUP BY all_order_products.product_id
 HAVING count(*) >= 17;
 
@@ -64,16 +64,16 @@ WHERE id IN (SELECT product_id FROM common_products);
 
 -- 6.
 CREATE TEMP TABLE non_empty_orders AS
-SELECT DISTINCT user_orders.user_id, user_orders.order_number, user_orders.order_count
+SELECT DISTINCT user_orders.user_id, user_orders.order_number, user_orders.total_orders
 FROM user_orders
 JOIN all_order_products ON all_order_products.order_id = user_orders.order_id
 JOIN common_products ON common_products.product_id = all_order_products.product_id;
 
 INSERT INTO users (id, total_orders)
-SELECT user_id, order_count
+SELECT user_id, total_orders
 FROM non_empty_orders
-GROUP BY user_id, order_count
-HAVING max(order_number) = order_count AND count(*) >= 3;
+GROUP BY user_id, total_orders
+HAVING max(order_number) = total_orders AND count(*) >= 3;
 
 -- Fill orders and their products, rare products too
 INSERT INTO orders (id, user_id, number)

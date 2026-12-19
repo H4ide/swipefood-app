@@ -225,8 +225,8 @@ def user(user_id: int) -> User | None:
     """
     if user_id < 1 or user_id > USER_COUNT:
         return None
-    order_count = 4 + user_id % 97  # made up, 4..100 as in Instacart
-    return User(id=user_id, order_count=order_count)
+    total_orders = 4 + user_id % 97  # made up, 4..100 as in Instacart
+    return User(id=user_id, total_orders=total_orders)
 
 
 def users(query: int, offset: int, limit: int) -> Page[User]:
@@ -252,26 +252,29 @@ def orders(user_id: int, offset: int, limit: int) -> Page[OrderSummary] | None:
     """/api/users/{id}/orders?offset&limit -> orders: newest first, by parts.
 
     Order numbers go from the last to 1. Products are chosen only for the orders
-    of this part, the list needs their count, price and first two names.
+    of this part, the list needs their count, price and first two products.
     Unknown user -> None.
     """
     owner = user(user_id)
     if owner is None:
         return None
     rows = read_csv(PRODUCTS_FILE)
+    category_names = read_names(CATEGORIES_FILE)
+    aisle_names = read_names(AISLES_FILE)
 
-    numbers = list(range(owner.order_count, 0, -1))  # newest first: 5, 4, 3, 2, 1
+    numbers = list(range(owner.total_orders, 0, -1))  # newest first: 5, 4, 3, 2, 1
     part = []
     for number in numbers[offset : offset + limit]:
         order_products = order_rows(rows, user_id, number)
-        first_name = order_products[0]["product_name"]
-        second_name = order_products[1]["product_name"]
+        preview = []
+        for row in order_products[:2]:
+            preview.append(make_product(row, category_names, aisle_names))
         part.append(
             OrderSummary(
                 number=number,
                 item_count=len(order_products),
                 total_price=len(order_products) * PRICE,
-                preview=[first_name, second_name],
+                preview=preview,
             )
         )
     return Page[OrderSummary](items=part, total=len(numbers), offset=offset, limit=limit)
@@ -286,7 +289,7 @@ def order(user_id: int, number: int) -> OrderDetail | None:
     owner = user(user_id)
     if owner is None:
         return None
-    if number < 1 or number > owner.order_count:
+    if number < 1 or number > owner.total_orders:
         return None
     category_names = read_names(CATEGORIES_FILE)
     aisle_names = read_names(AISLES_FILE)

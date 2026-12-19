@@ -130,7 +130,7 @@ class User(BaseModel):
     """Instacart user, ~206k total. No names, only id."""
 
     id: int
-    order_count: int
+    total_orders: int
 
 
 class OrderSummary(BaseModel):
@@ -139,7 +139,7 @@ class OrderSummary(BaseModel):
     number: int  # 1 = first order of the user
     item_count: int
     total_price: float
-    preview: list[str]  # first two product names
+    preview: list[Product]  # first two products
 
 
 class OrderDetail(BaseModel):

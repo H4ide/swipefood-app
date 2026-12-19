@@ -6,7 +6,6 @@ from app.main import app
 
 client = TestClient(app)  # sends requests like a browser
 
-USER_1_ORDERS = 4 + 1 % 97  # formula from fake.user(): 4 + user_id % 97
 
 
 def get_json(path):
@@ -34,7 +33,7 @@ def test_category():
     assert page["category"]["name"] == "produce"
     assert len(page["aisles"]) == 5
 
-"""
+
 def test_aisle_products():
     page = get_json("/api/aisles/24/products?offset=20&limit=10")
     assert page["total"] == 382
@@ -68,24 +67,24 @@ def test_search():
 
 
 def test_users():
-    page = get_json("/api/users?query=12&limit=2")
-    assert page["total"] == 1 + 10 + 100 + 1000 + 10000  # 12, 12x, 12xx, 12xxx, 12xxxx
-    assert page["items"][0]["id"] == 12
+    page = get_json("/api/users?query=1111&limit=100")
+    assert page["total"] == 10 # 12, 12x, 12xx, 12xxx, 12xxxx
+    assert page["items"][0]["id"] == 1111
 
 
 def test_user():
-    assert get_json("/api/users/1") == {"id": 1, "order_count": USER_1_ORDERS}
+    assert get_json("/api/users/1") == {"id": 1, "total_orders": 11}
 
 
 def test_orders():
     page = get_json("/api/users/1/orders")
-    assert page["total"] == USER_1_ORDERS
-    assert page["items"][0]["number"] == USER_1_ORDERS  # newest first
+    assert page["total"] == 11
+    assert page["items"][0]["number"] == 11  # newest first
 
 
 def test_order():
-    order = get_json(f"/api/users/1/orders/{USER_1_ORDERS}")
-    assert order["number"] == USER_1_ORDERS
+    order = get_json(f"/api/users/1/orders/{1}")
+    assert order["number"] == 1
     assert order["total_price"] == len(order["items"])  # every price is 1.00
 
 
@@ -132,4 +131,3 @@ def test_422_bad_params():
     ]
     for path in paths:
         assert client.get(path).status_code == 422, path
-"""

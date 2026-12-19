@@ -113,7 +113,7 @@ USER_1_ORDERS = 4 + 1 % 97  # formula from fake.user(): 4 + user_id % 97
 
 
 def test_user():
-    assert fake.user(1).order_count == USER_1_ORDERS
+    assert fake.user(1).total_orders == USER_1_ORDERS
     assert fake.user(206209).id == 206209  # last user
 
 
@@ -152,7 +152,7 @@ def test_order_same_as_in_list():
         detail = fake.order(1, summary.number)
         assert len(detail.items) == summary.item_count
         assert detail.total_price == summary.total_price
-        assert [item.name for item in detail.items[:2]] == summary.preview
+        assert detail.items[:2] == summary.preview
 
 
 def test_unknown_order():
