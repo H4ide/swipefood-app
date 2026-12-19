@@ -1,10 +1,13 @@
+# psycopg connects python and postgres, can use *.sql files and views, we do not need to rewrite every existing table into python from sql
 import psycopg
 from psycopg.rows import dict_row
 
 from app.schemas import (
+    Aisle,
     Category,
     CategoryDetail,
     Layout,
+    LayoutCategory,
     OrderDetail,
     OrderSummary,
     Page,
@@ -15,7 +18,6 @@ from app.schemas import (
 )
 
 DATABASE = "host=postgres dbname=swipefood user=swipefood password=swipefood"
-
 
 # Home tab
 
@@ -33,7 +35,30 @@ def categories() -> list[Category]:
 
 def category_detail(category_id: int) -> CategoryDetail | None:
     """/api/categories/{id} -> category page: its aisles, first 5 products each. Unknown category -> None."""
-    raise NotImplementedError
+    with psycopg.connect(DATABASE, row_factory=dict_row) as connection:
+        category = connection.execute(
+            "SELECT id, name FROM categories WHERE id = %s", (category_id,)
+        ).fetchone()
+        if category is None:
+            return None
+
+        aisles = connection.execute(
+            """SELECT DISTINCT aisle_id AS id, aisle_name AS name
+            FROM full_products
+            WHERE category_id = %s
+            ORDER BY name""",
+            (category_id,),
+        ).fetchall()
+
+        aisles_with_products  = []
+        for row in aisles:
+            aisle_rows = connection.execute(
+                "SELECT * FROM full_products WHERE aisle_id = %s ORDER BY id LIMIT 5",
+                (row["id"],),
+            ).fetchall()
+
+            aisles_with_products.append(Aisle(id=row["id"], name=row["name"], products=aisle_rows))
+    return CategoryDetail(category=category, aisles=aisles_with_products)
 
 
 def aisle_products(aisle_id: int, offset: int, limit: int) -> Page[Product] | None:
@@ -43,7 +68,13 @@ def aisle_products(aisle_id: int, offset: int, limit: int) -> Page[Product] | No
 
 def product(product_id: int) -> Product | None:
     """/api/products/{id} -> product page. Unknown product -> None."""
-    raise NotImplementedError
+    with psycopg.connect(DATABASE, row_factory=dict_row) as connection:
+        product = connection.execute(
+            "SELECT * FROM full_products WHERE id = %s", (product_id,)
+        ).fetchone()
+    if product is None:
+        return None
+    return Product(**product)
 
 
 def search(q: str, offset: int, limit: int) -> SearchResult:

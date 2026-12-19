@@ -28,13 +28,13 @@ def test_categories():
     assert len(categories) == 21
     assert categories[0] == {"id": 5, "name": "alcohol"}
 
-"""
+
 def test_category():
     page = get_json("/api/categories/4")
     assert page["category"]["name"] == "produce"
     assert len(page["aisles"]) == 5
 
-
+"""
 def test_aisle_products():
     page = get_json("/api/aisles/24/products?offset=20&limit=10")
     assert page["total"] == 382

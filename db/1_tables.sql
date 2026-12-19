@@ -37,3 +37,12 @@ CREATE TABLE order_products(
     product_id integer NOT NULL REFERENCES products (id),
     PRIMARY KEY (order_id, product_id)
 );
+
+-- we reuse this view multiple times in bd.py, so we don't repeat the code
+CREATE VIEW full_products AS
+    SELECT products.id, products.name,
+        products.category_id AS category_id, categories.name AS category_name,
+        products.aisle_id AS aisle_id, aisles.name AS aisle_name, 1.0 AS price
+    FROM products
+    JOIN categories ON categories.id = products.category_id
+    JOIN aisles ON aisles.id = products.aisle_id;
