@@ -112,3 +112,6 @@ def get_rec_models() -> list[RecModel]:
 @app.get("/api/users/{user_id}/recommendations")
 def get_recommendations(user_id: int, model: str) -> Layout:
     return found(data.layout(user_id, model))
+
+# Website
+app.frontend("/", directory="/site")

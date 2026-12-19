@@ -31,7 +31,7 @@ services:
       postgres:
         condition: service_healthy
     build:
-      context: ./backend
+      context: .
       target: backend
     ports:
       - "${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-8080}:8000"
@@ -46,7 +46,7 @@ services:
         condition: service_healthy
     profiles: [test]
     build:
-      context: ./backend
+      context: .
       target: backend-test
     volumes:
       - ./backend:/src:ro
