@@ -30,7 +30,6 @@ services:
       - "${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-8080}:8000"
     volumes:
       - ./backend/app:/src/app:ro
-      - ./data:/data:ro
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload # reload: restart when code changes
 
 # test starts, run and shut down after automatically.
@@ -41,7 +40,6 @@ services:
       target: backend-test
     volumes:
       - ./backend:/src:ro
-      - ./data:/data:ro
     command: python -m pytest -v -p no:cacheprovider
 
 volumes:

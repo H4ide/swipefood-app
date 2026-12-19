@@ -108,7 +108,7 @@ def search(q: str, offset: int, limit: int) -> SearchResult:
 
 
 def users(query: int, offset: int, limit: int) -> Page[User]:
-    """/api/users?query&offset&limit -> choose user: ids starting with query. Nothing found -> empty list."""
+    """/api/users?query&offset&limit -> choose user: ids with query anywhere. Nothing found -> empty list."""
     with psycopg.connect(DATABASE, row_factory=dict_row) as connection:
         total = connection.execute(
             "SELECT count(*) AS total FROM users WHERE strpos(id::text, %s::text) > 0", (query,)

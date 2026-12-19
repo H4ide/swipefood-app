@@ -1,7 +1,7 @@
 """API responses. Each endpoint returns one of these classes.
 
 All requests are GET, prefix /api (everything else is the app itself).
-Example: http://<server-ip>:8080/api/users/1/recommendations?model=popular
+Example: http://<server-ip>:8080/api/users/1/recommendations?model=first
 
 Where in the app                        Request                              Answer
 
@@ -38,12 +38,14 @@ Params:
   offset, limit    long lists by parts: skip `offset`, take `limit` (default 0 and 20, limit <= 100)
   q                search text, at least 2 letters; found anywhere in the name,
                    upper/lower case does not matter: "ban" -> "Banana", "Organic Bananas"...
-  query            beginning of a user id, e.g. 12 -> 12, 120, 121...
+  query            part of a user id, e.g. 12 -> 12, 112, 120...
                    with an empty field the app does not send request and shows nothing
-  model            RecModel.id, e.g. popular
+  model            RecModel.id, e.g. first
 
 Order of lists:
-  catalog (aisles, products, search)    database order, by id, no sorting
+  categories, aisles, search            by name
+  products of one aisle                 by id
+  users                                 by id
   orders                                newest first
   swipe                                 chosen by the model
 
@@ -127,7 +129,7 @@ class SearchResult(BaseModel):
 
 
 class User(BaseModel):
-    """Instacart user, ~206k total. No names, only id."""
+    """Instacart user, 19 435 total. No names, only id."""
 
     id: int
     total_orders: int

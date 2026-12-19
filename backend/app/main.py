@@ -1,4 +1,4 @@
-"""Server: takes requests from the app, asks fake.py for data, sends JSON back.
+"""Server: takes requests from the app, asks db.py for data, sends JSON back.
 
 One endpoint per request from schemas.py. No logic here, only:
   check params    wrong ones -> 422, FastAPI does it by annotations: product_id: int, limit: Limit

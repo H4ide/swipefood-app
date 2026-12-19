@@ -11,7 +11,7 @@ CARDS_PER_CATEGORY = 10  # swipe cards in one category
 def first_model(user_id: int, category_rows: dict) -> dict:
     """Model "first": first 10 products of each category, same for all users.
 
-    category id -> chosen rows of products.csv: {1: [10 rows], 2: [10 rows], ...}
+    category id -> chosen rows of full_products: {1: [10 rows], 2: [10 rows], ...}
     """
     chosen = {}
     for category_id, rows in category_rows.items():
@@ -22,7 +22,7 @@ def first_model(user_id: int, category_rows: dict) -> dict:
 def random_model(user_id: int, category_rows: dict) -> dict:
     """Model "random": 10 random products of each category, own for each user.
 
-    category id -> chosen rows of products.csv: {1: [10 rows], 2: [10 rows], ...}
+    category id -> chosen rows of full_products: {1: [10 rows], 2: [10 rows], ...}
     """
     rng = random.Random(user_id)  # same user -> always same cards
     chosen = {}
