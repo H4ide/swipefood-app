@@ -1,0 +1,7 @@
+{
+  "name": "SWIPEFOOD",
+  "short_name": "SWIPEFOOD",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone"
+}

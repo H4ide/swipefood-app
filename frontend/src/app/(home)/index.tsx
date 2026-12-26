@@ -3,7 +3,7 @@ import { Text, View, StyleSheet } from "react-native";
 export default function Index() {
   return (
     <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to 11111111edit this screen.</Text>
+      <Text>Home.</Text>
     </View>
   );
 }
