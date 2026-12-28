@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { getAisleProducts} from "@/api/requests";
 
@@ -18,7 +18,7 @@ export default function AislePage() {
         <Stack.Screen options={{ title: data.items[0].aisle_name }} />
         <Text>{data.total} products</Text>
         {data.items.map((product) => (
-            <Text key={product.id}>- {product.name}</Text>
+            <Link key={product.id} href={`/products/${product.id}`}>- {product.name}</Link>
         ))}
     </ScrollView>
   );

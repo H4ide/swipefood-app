@@ -7,5 +7,6 @@ export default function HomeLayout() {
   <Stack.Screen name="index" options={{ title: "All categories" }} />
   <Stack.Screen name="search" options={{ title: "" }} />
   <Stack.Screen name="aisles/[id]" options={{ title: "" }} />
+  <Stack.Screen name="products/[id]" options={{ title: "" }} />
 </Stack>;
 }

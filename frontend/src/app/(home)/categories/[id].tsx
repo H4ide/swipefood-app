@@ -20,7 +20,7 @@ export default function CategoryPage() {
         <View key={aisle.id}>
         <Link href={`/aisles/${aisle.id}`}>{aisle.name}</Link>
         {aisle.products.map((product) => (
-            <Text key={product.id}>- {product.name}</Text>
+            <Link key={product.id} href={`/products/${product.id}`}>- {product.name}</Link>
         ))}
         </View>
       ))}
