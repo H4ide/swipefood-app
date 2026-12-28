@@ -1,6 +1,3 @@
 data
 **/node_modules
 **/.expo
-
-# local testing
-metro.config.js
