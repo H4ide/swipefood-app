@@ -12,7 +12,8 @@ export const getCategories  = () => get<Category[]>("/categories");
 export const getCategoryDetail = (id: string) => get<CategoryDetail>(`/categories/${id}`);
 export const getAisleProducts = (id: string, offset: number) => get<PageProduct>(`/aisles/${id}/products?offset=${offset}&limit=50`);
 export const getProduct = (id: string) => get<Product>(`/products/${id}`);
-export const getSearch = (text: string, offset: number) => get<SearchResult>(`/search?q=${encodeURIComponent(text)}&offset=${offset}&limit=50`);
+// no text -> everything
+export const getSearch = (text: string, offset: number) => get<SearchResult>(`/search?offset=${offset}&limit=50${text && `&q=${encodeURIComponent(text)}`}`);
 export const getOrders = (userId: number) => get<PageOrderSummary>(`/users/${userId}/orders?limit=50`);
 export const getOrder = (userId: number, number: string) => get<OrderDetail>(`/users/${userId}/orders/${number}`);
 // no query -> all users

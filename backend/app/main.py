@@ -71,7 +71,7 @@ def get_product(product_id: int) -> Product:
 
 @app.get("/api/search")
 def get_search(
-    q: Annotated[str, Query(min_length=2)], offset: Offset = 0, limit: Limit = 20
+    q: Annotated[str | None, Query(min_length=2)] = None, offset: Offset = 0, limit: Limit = 20
 ) -> SearchResult:
     return data.search(q, offset, limit)
 

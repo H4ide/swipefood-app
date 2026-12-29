@@ -555,8 +555,8 @@ export interface operations {
     };
     get_search_api_search_get: {
         parameters: {
-            query: {
-                q: string;
+            query?: {
+                q?: string | null;
                 offset?: number;
                 limit?: number;
             };

@@ -160,6 +160,13 @@ def test_search_after_the_end():
     assert products["total"] == 546
 
 
+def test_search_all():
+    result = get_json("/api/search?offset=0&limit=3")
+    assert len(result["categories"]) == 21
+    assert result["products"]["total"] == 49688
+    assert len(result["products"]["items"]) == 3
+
+
 def test_search_nothing_found():
     result = get_json("/api/search?q=qqqqq")
     assert result["categories"] == []
@@ -320,7 +327,6 @@ def test_422_wrong_params():
         "/api/aisles/1/products?limit=101",
         "/api/aisles/1/products?offset=-1",
         "/api/products/abc",
-        "/api/search",
         "/api/search?q=b",
         "/api/users?query=",
         "/api/users?query=abc",

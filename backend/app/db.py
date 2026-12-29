@@ -89,8 +89,9 @@ def product(product_id: int) -> Product | None:
     return Product(**product)
 
 
-def search(q: str, offset: int, limit: int) -> SearchResult:
-    """/api/search?q&offset&limit -> search: categories and products with q in the name. Nothing found -> empty lists."""
+def search(q: str | None, offset: int, limit: int) -> SearchResult:
+    """/api/search?q&offset&limit -> search: categories and products with q in the name. No q -> all. Nothing found -> empty lists."""
+    q = q or ""  # every name contains ""
     with psycopg.connect(DATABASE, row_factory=dict_row) as connection:
         categories = connection.execute("SELECT id, name FROM categories WHERE strpos(lower(name), lower(%s)) > 0 ORDER BY name",(q,),).fetchall()
 
