@@ -1,25 +1,37 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, Stack, useLocalSearchParams } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { getAisleProducts} from "@/api/requests";
 
 export default function AislePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, isPending, error } = useQuery({
+  const { data, isPending, error, fetchNextPage, hasNextPage, isFetching } = useInfiniteQuery({
     queryKey: ["aisles", id],
-    queryFn: () => getAisleProducts(id),
-  });
+    queryFn: ({ pageParam }) => getAisleProducts(id, pageParam),
+    initialPageParam: 0,
+  getNextPageParam: (last) => {
+    const next = last.offset + last.limit;
+    return next < last.total ? next : undefined;
+  },
+});
+
 
   if (isPending) return <Text>Loading...</Text>;
   if (error) return <Text>An error has occurred: {error.message}</Text>;
+  const products  = data.pages.flatMap((page) => page.items);
 
   return (
-    <ScrollView>
-        <Stack.Screen options={{ title: data.items[0].aisle_name }} />
-        <Text>{data.total} products</Text>
-        {data.items.map((product) => (
-            <Link key={product.id} href={`/products/${product.id}`}>- {product.name}</Link>
-        ))}
-    </ScrollView>
-  );
+  <View style={{ flex: 1 }}>
+    <Stack.Screen options={{ title: products[0].aisle_name }} />
+    <Text>{data.pages[0].total} products</Text>
+    <FlatList
+      data={products}
+      keyExtractor={(product) => String(product.id)}
+      renderItem={({ item }) => <Link href={`/products/${item.id}`}>- {item.name}</Link>}
+      onEndReached={() => {
+        if (hasNextPage && !isFetching) fetchNextPage();
+      }}
+    />
+  </View>
+);
 }

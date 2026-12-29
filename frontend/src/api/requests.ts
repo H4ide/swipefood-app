@@ -10,5 +10,5 @@ async function get<T>(path: string): Promise<T> {
 
 export const getCategories  = () => get<Category[]>("/categories");
 export const getCategoryDetail = (id: string) => get<CategoryDetail>(`/categories/${id}`);
-export const getAisleProducts = (id: string) => get<PageProduct>(`/aisles/${id}/products`);
+export const getAisleProducts = (id: string, offset: number) => get<PageProduct>(`/aisles/${id}/products?offset=${offset}&limit=50`);
 export const getProduct = (id: string) => get<Product>(`/products/${id}`);
