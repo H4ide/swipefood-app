@@ -1,7 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Link, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { FlatList, Text, View } from "react-native";
 import { getAisleProducts} from "@/api/requests";
+import { ProductRow } from "@/components/ProductRow";
 
 export default function AislePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +28,7 @@ export default function AislePage() {
     <FlatList
       data={products}
       keyExtractor={(product) => String(product.id)}
-      renderItem={({ item }) => <Link href={`/products/${item.id}`}>- {item.name}</Link>}
+      renderItem={({ item }) => <ProductRow product={item} />}
       onEndReached={() => {
         if (hasNextPage && !isFetching) fetchNextPage();
       }}

@@ -1,4 +1,5 @@
 import { getSearch } from "@/api/requests";
+import { ProductRow } from "@/components/ProductRow";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "expo-router";
 import { useState } from "react";
@@ -45,7 +46,7 @@ function Results({ text }: { text: string }) {
       }
       data={products}
       keyExtractor={(product) => String(product.id)}
-      renderItem={({ item }) => <Link href={`/products/${item.id}`}>- {item.name}</Link>}
+      renderItem={({ item }) => <ProductRow product={item} />}
       onEndReached={() => {
         if (hasNextPage && !isFetching) fetchNextPage();
       }}

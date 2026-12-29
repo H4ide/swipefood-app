@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
-import { getProduct } from "@/api/requests";
+import { getProduct} from "@/api/requests";
+import {SetQuantity} from "@/components/SetQuantity"
 
 export default function ProductPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,6 +20,7 @@ export default function ProductPage() {
       <Text>{data.category_name}</Text>
       <Text>{data.aisle_name}</Text>
       <Text>${data.price.toFixed(2)}</Text>
+      <SetQuantity product={data} />
     </View>
   );
 }

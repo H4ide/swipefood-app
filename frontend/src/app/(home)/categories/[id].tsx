@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { getCategoryDetail} from "@/api/requests";
+import { ProductRow } from "@/components/ProductRow";
 import { Link } from "expo-router";
 export default function CategoryPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,7 +21,7 @@ export default function CategoryPage() {
         <View key={aisle.id}>
         <Link href={`/aisles/${aisle.id}`}>{aisle.name}</Link>
         {aisle.products.map((product) => (
-            <Link key={product.id} href={`/products/${product.id}`}>- {product.name}</Link>
+            <ProductRow key={product.id} product={product} />
         ))}
         </View>
       ))}
