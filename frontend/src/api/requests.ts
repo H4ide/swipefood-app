@@ -1,4 +1,4 @@
-import { PageProduct, Category, CategoryDetail, Product } from "@/api/types";
+import { PageProduct, Category, CategoryDetail, Product, SearchResult } from "@/api/types";
 
 
 // Sends GET request, returns JSON. Any error status -> exception
@@ -12,3 +12,4 @@ export const getCategories  = () => get<Category[]>("/categories");
 export const getCategoryDetail = (id: string) => get<CategoryDetail>(`/categories/${id}`);
 export const getAisleProducts = (id: string, offset: number) => get<PageProduct>(`/aisles/${id}/products?offset=${offset}&limit=50`);
 export const getProduct = (id: string) => get<Product>(`/products/${id}`);
+export const getSearch = (text: string, offset: number) => get<SearchResult>(`/search?q=${encodeURIComponent(text)}&offset=${offset}&limit=50`);
