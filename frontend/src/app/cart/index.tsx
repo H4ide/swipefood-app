@@ -2,6 +2,9 @@ import { useCart } from "@/store/cart";
 import { Button, ScrollView, Text, View } from "react-native";
 import { SetQuantity } from "@/components/SetQuantity";
 import { router, useLocalSearchParams } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { getOrders } from "@/api/requests";
+import { useUser } from "@/store/user";
 
 export default function Cart() {
   // /cart?view=orders or just /cart
@@ -37,5 +40,19 @@ function CartProducts() {
 }
 
 function Orders() {
-  return <Text>Orders history</Text>;
+  const userId = useUser((state) => state.userId);
+  const { data, isPending, error } = useQuery({
+    queryKey: ["orders", userId],
+    queryFn: () => getOrders(userId),
+  });
+
+  if (isPending) return <Text>Loading...</Text>;
+  if (error) return <Text>An error has occurred: {error.message}</Text>;
+  return <ScrollView>
+    {data.items.map((order) => (
+      <Text key={order.number}>
+        Order {order.number}: {order.item_count} items, ${order.total_price.toFixed(2)}
+      </Text>
+    ))}
+  </ScrollView>;
 }
