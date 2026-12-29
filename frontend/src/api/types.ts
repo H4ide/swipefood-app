@@ -588,8 +588,8 @@ export interface operations {
     };
     get_users_api_users_get: {
         parameters: {
-            query: {
-                query: number;
+            query?: {
+                query?: number | null;
                 offset?: number;
                 limit?: number;
             };

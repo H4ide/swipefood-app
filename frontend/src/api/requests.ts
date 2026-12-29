@@ -14,5 +14,6 @@ export const getAisleProducts = (id: string, offset: number) => get<PageProduct>
 export const getProduct = (id: string) => get<Product>(`/products/${id}`);
 export const getSearch = (text: string, offset: number) => get<SearchResult>(`/search?q=${encodeURIComponent(text)}&offset=${offset}&limit=50`);
 export const getOrders = (userId: number) => get<PageOrderSummary>(`/users/${userId}/orders?limit=50`);
-export const getUsers = (query: string) => get<PageUser>(`/users?query=${encodeURIComponent(query)}&limit=50`);
+// no query -> all users
+export const getUsers = (query: string, offset: number) => get<PageUser>(`/users?offset=${offset}&limit=50${query && `&query=${query}`}`);
 export const getRecModels = () => get<RecModel[]>("/rec-models");
