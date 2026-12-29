@@ -1,7 +1,7 @@
 import { useCart } from "@/store/cart";
 import { Button, ScrollView, Text, View } from "react-native";
 import { SetQuantity } from "@/components/SetQuantity";
-import { router, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getOrders } from "@/api/requests";
 import { useUser } from "@/store/user";
@@ -50,9 +50,9 @@ function Orders() {
   if (error) return <Text>An error has occurred: {error.message}</Text>;
   return <ScrollView>
     {data.items.map((order) => (
-      <Text key={order.number}>
+      <Link key={order.number} href={`/cart/orders/${order.number}`}>
         Order {order.number}: {order.item_count} items, ${order.total_price.toFixed(2)}
-      </Text>
+      </Link>
     ))}
   </ScrollView>;
 }
