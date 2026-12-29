@@ -192,6 +192,12 @@ def test_users_after_the_end():
     assert page["total"] == 1485
 
 
+def test_users_all():
+    page = get_json("/api/users?offset=0&limit=3")
+    assert page["total"] == 19435
+    assert ids(page["items"]) == [1, 2, 3]
+
+
 def test_users_nothing_found():
     page = get_json("/api/users?query=999999")
     assert page["items"] == []
@@ -316,7 +322,6 @@ def test_422_wrong_params():
         "/api/products/abc",
         "/api/search",
         "/api/search?q=b",
-        "/api/users",
         "/api/users?query=",
         "/api/users?query=abc",
         "/api/users?query=0",

@@ -81,7 +81,7 @@ def get_search(
 
 @app.get("/api/users")
 def get_users(
-    query: Annotated[int, Query(ge=1)], offset: Offset = 0, limit: Limit = 20
+    query: Annotated[int | None, Query(ge=1)] = None, offset: Offset = 0, limit: Limit = 20
 ) -> Page[User]:
     return data.users(query, offset, limit)
 
