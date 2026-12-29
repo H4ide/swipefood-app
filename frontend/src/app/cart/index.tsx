@@ -1,8 +1,23 @@
 import { useCart } from "@/store/cart";
-import { ScrollView, Text, View } from "react-native";
+import { Button, ScrollView, Text, View } from "react-native";
 import { SetQuantity } from "@/components/SetQuantity";
+import { router, useLocalSearchParams } from "expo-router";
 
 export default function Cart() {
+  // /cart?view=orders or just /cart
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: "row" }}>
+        <Button title="Cart" disabled={view !== "orders"} onPress={() => router.setParams({ view: undefined })} />
+        <Button title="Orders" disabled={view === "orders"} onPress={() => router.setParams({ view: "orders" })} />
+      </View>
+      {view === "orders" ? <Orders /> : <CartProducts />}
+    </View>
+  );
+}
+
+function CartProducts() {
   const items = useCart((state) => state.items);
 
   if (items.length === 0) return <Text>Cart is empty</Text>;
@@ -19,4 +34,8 @@ export default function Cart() {
       <Text>Total: ${total.toFixed(2)}</Text>
     </ScrollView>
   );
+}
+
+function Orders() {
+  return <Text>Orders history</Text>;
 }
