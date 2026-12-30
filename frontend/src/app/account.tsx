@@ -5,11 +5,12 @@ import { Button, ScrollView, Text, View } from "react-native";
 import { getRecModels } from "@/api/requests";
 import { ChooseUser } from "@/components/ChooseUser";
 import { cartCount, cartTotal, useCart } from "@/store/cart";
-import { useUser } from "@/store/user";
+import { currentModel, useUser } from "@/store/user";
 
 export default function Account() {
   const [isChoosing, setIsChoosing] = useState(false);
   const userId = useUser((state) => state.userId);
+  const modelId = useUser((state) => state.modelIds[state.userId]);
   const count = useCart(cartCount);
   const total = useCart(cartTotal);
   const { data: models } = useQuery({ queryKey: ["rec-models"], queryFn: getRecModels });
@@ -22,7 +23,7 @@ export default function Account() {
 
       <Row title="Items in cart" value={count} />
       <Row title="Cart total" value={`$${total.toFixed(2)}`} />
-      <Row title="Recommendation model" value={models?.find((model) => model.is_default)?.name} />
+      <Row title="Recommendation model" value={models && currentModel(models, modelId).name} />
 
       <Link href="/cart?view=orders">Order history</Link>
     </ScrollView>

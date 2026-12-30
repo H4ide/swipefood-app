@@ -1,20 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
-import { ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { Button, ScrollView, Text, View } from "react-native";
 import { getRecModels, getRecommendations } from "@/api/requests";
-import { useUser } from "@/store/user";
+import { ChooseModel } from "@/components/ChooseModel";
+import { currentModel, useUser } from "@/store/user";
 
-// First the list of models, then recommendations of the default one
+// First the list of models, then recommendations of the chosen one
 export default function Swipe() {
-  const { data, isPending, error } = useQuery({ queryKey: ["rec-models"], queryFn: getRecModels });
+  const [isChoosing, setIsChoosing] = useState(false);
+  const modelId = useUser((state) => state.modelIds[state.userId]);
+  const { data: models, isPending, error } = useQuery({ queryKey: ["rec-models"], queryFn: getRecModels });
 
   if (isPending) return <Text>Loading...</Text>;
   if (error) return <Text>An error has occurred: {error.message}</Text>;
 
-  const model = data.find((model) => model.is_default) ?? data[0];
+  const model = currentModel(models, modelId);
 
   return (
     <View style={{ flex: 1 }}>
-      <Text>Model: {model.name}</Text>
+      <Button title={`Model: ${model.name}`} onPress={() => setIsChoosing(true)} />
+      {isChoosing && <ChooseModel models={models} current={model} onClose={() => setIsChoosing(false)} />}
       <Recommendations model={model.id} />
     </View>
   );
