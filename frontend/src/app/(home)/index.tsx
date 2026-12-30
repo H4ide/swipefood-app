@@ -14,7 +14,7 @@ export default function Categories() {
   if (error) return <Text>An error has occurred: {error.message}</Text>;
   return (
     <View>
-      <Link href="/search">Search</Link>
+      <Link href="/search" style={{ borderWidth: 1, padding: 8 }}>Search products and categories</Link>
       {data.map((category) => (
         <Link  key={category.id} href={`/categories/${category.id}`}>{category.name}</Link >
       ))}

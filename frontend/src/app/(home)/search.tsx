@@ -11,7 +11,7 @@ export default function Search() {
   const [text, setText] = useState("");
 return (
   <View style={{ flex: 1 }}>
-    <TextInput value={text} onChangeText={setText} placeholder="Search" autoFocus style={{ fontSize: 16 }} />
+    <TextInput value={text} onChangeText={setText} placeholder="Search products and categories" autoFocus style={{ fontSize: 16 }} />
     <Results text={text.length >= 2 ? text : ""} />
   </View>
 );
