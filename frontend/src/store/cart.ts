@@ -1,43 +1,53 @@
 import { Product } from "@/api/types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useUser } from "@/store/user";
 // https://github.com/pmndrs/zustand#typescript-usage
 interface Cart {
-  items: CartItem[];
+  carts: Record<number, CartItem[]>; // user id -> products in the cart
   add: (product: Product) => void;
   remove: (product: Product) => void;
   clear: () => void;
 }
 type CartItem = { product: Product; quantity: number };
+
+// new state where only the cart of the current user is changed
+const change = (state: Cart, update: (items: CartItem[]) => CartItem[]) => {
+  const { userId } = useUser.getState();
+  return { carts: { ...state.carts, [userId]: update(state.carts[userId] ?? []) } };
+};
+
 export const useCart = create<Cart>()(
   persist(
     (set) => ({
-      items: [],
+      carts: {},
       // if product not in cart - add it to the end, if in it - add quantity by 1 by product id in cart
       // we create new array so react knows it should redraw page.
       add: (product) =>
-        set((state) => {
-            const inCart = state.items.some((item) => item.product.id === product.id);
-            if (!inCart) return { items: [...state.items, { product, quantity: 1 }] };
-            return {
-            items: state.items.map((item) =>
-                item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-            ),
-            };
-        }),
+        set((state) => change(state, (items) => {
+          const inCart = items.some((item) => item.product.id === product.id);
+          if (!inCart) return [...items, { product, quantity: 1 }];
+          return items.map((item) =>
+            item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+          );
+        })),
       // quantity - 1, rows with 0 disappear from cart
       remove: (product) =>
-        set((state) => ({
-          items: state.items
+        set((state) => change(state, (items) =>
+          items
             .map((item) => (item.product.id === product.id ? { ...item, quantity: item.quantity - 1 } : item))
             .filter((item) => item.quantity > 0),
-        })),
-      clear: () => set({ items: [] }),
+        )),
+      clear: () => set((state) => change(state, () => [])),
     }),
     { name: "cart" },
   ),
 );
 
-// useCart(cartCount), useCart(cartTotal)
-export const cartCount = (cart: Cart) => cart.items.length; // different products, not pieces
-export const cartTotal = (cart: Cart) => cart.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+// products in the cart of the current user
+export const useItems = () => {
+  const userId = useUser((state) => state.userId);
+  return useCart((state) => state.carts[userId]) ?? [];
+};
+
+export const cartTotal = (items: CartItem[]) => items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);

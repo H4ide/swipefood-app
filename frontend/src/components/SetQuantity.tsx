@@ -1,10 +1,10 @@
 import { Button, Text, View } from "react-native";
 import { Product } from "@/api/types";
-import { useCart } from "@/store/cart";
+import { useCart, useItems } from "@/store/cart";
 
 // Not in the cart: "+", in the cart: "- 1 +"
 export function SetQuantity({ product }: { product: Product }) {
-  const row = useCart((state) => state.items.find((item) => item.product.id === product.id));
+  const row = useItems().find((item) => item.product.id === product.id);
   const add = useCart((state) => state.add);
   const remove = useCart((state) => state.remove);
 
