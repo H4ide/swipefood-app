@@ -4,17 +4,15 @@ import { useState } from "react";
 import { Button, ScrollView, Text, View } from "react-native";
 import { getRecModels } from "@/api/requests";
 import { ChooseUser } from "@/components/ChooseUser";
-import { useCart } from "@/store/cart";
+import { cartCount, cartTotal, useCart } from "@/store/cart";
 import { useUser } from "@/store/user";
 
 export default function Account() {
   const [isChoosing, setIsChoosing] = useState(false);
   const userId = useUser((state) => state.userId);
-  const items = useCart((state) => state.items);
+  const count = useCart(cartCount);
+  const total = useCart(cartTotal);
   const { data: models } = useQuery({ queryKey: ["rec-models"], queryFn: getRecModels });
-
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
   return (
     <ScrollView>

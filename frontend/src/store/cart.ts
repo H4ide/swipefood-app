@@ -6,6 +6,7 @@ interface Cart {
   items: CartItem[];
   add: (product: Product) => void;
   remove: (product: Product) => void;
+  clear: () => void;
 }
 type CartItem = { product: Product; quantity: number };
 export const useCart = create<Cart>()(
@@ -31,7 +32,12 @@ export const useCart = create<Cart>()(
             .map((item) => (item.product.id === product.id ? { ...item, quantity: item.quantity - 1 } : item))
             .filter((item) => item.quantity > 0),
         })),
+      clear: () => set({ items: [] }),
     }),
     { name: "cart" },
   ),
 );
+
+// useCart(cartCount), useCart(cartTotal)
+export const cartCount = (cart: Cart) => cart.items.length; // different products, not pieces
+export const cartTotal = (cart: Cart) => cart.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
