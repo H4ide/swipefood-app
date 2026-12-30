@@ -1,4 +1,4 @@
-import { PageProduct, Category, CategoryDetail, Product, SearchResult, PageOrderSummary, OrderDetail, PageUser, RecModel } from "@/api/types";
+import { PageProduct, Category, CategoryDetail, Layout, Product, SearchResult, PageOrderSummary, OrderDetail, PageUser, RecModel } from "@/api/types";
 
 
 // Sends GET request, returns JSON. Any error status -> exception
@@ -19,3 +19,4 @@ export const getOrder = (userId: number, number: string) => get<OrderDetail>(`/u
 // no query -> all users
 export const getUsers = (query: string, offset: number) => get<PageUser>(`/users?offset=${offset}&limit=50${query && `&query=${query}`}`);
 export const getRecModels = () => get<RecModel[]>("/rec-models");
+export const getRecommendations = (userId: number, model: string) => get<Layout>(`/users/${userId}/recommendations?model=${model}`);
