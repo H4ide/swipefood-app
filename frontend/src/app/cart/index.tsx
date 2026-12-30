@@ -1,4 +1,4 @@
-import { useCart } from "@/store/cart";
+import { cartCount, cartTotal, useCart } from "@/store/cart";
 import { Button, ScrollView, Text, View } from "react-native";
 import { SetQuantity } from "@/components/SetQuantity";
 import { Link, router, useLocalSearchParams } from "expo-router";
@@ -22,9 +22,18 @@ export default function Cart() {
 
 function CartProducts() {
   const items = useCart((state) => state.items);
+  const count = useCart(cartCount);
+  const total = useCart(cartTotal);
+  const clear = useCart((state) => state.clear);
 
   if (items.length === 0) return <Text>Cart is empty</Text>;
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  // the order is not saved anywhere, only shown on the next page
+  const checkout = () => {
+    router.push(`/cart/placed?count=${count}&total=${total.toFixed(2)}`);
+    clear();
+  };
+
   return (
     <ScrollView>
       {items.map((item) => (
@@ -35,6 +44,7 @@ function CartProducts() {
         </View>
       ))}
       <Text>Total: ${total.toFixed(2)}</Text>
+      <Button title={`Checkout: ${count} items`} onPress={checkout} />
     </ScrollView>
   );
 }
