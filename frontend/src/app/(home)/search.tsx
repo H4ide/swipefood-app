@@ -1,5 +1,7 @@
 import { getSearch } from "@/api/requests";
+import { Category } from "@/api/types";
 import { ProductRow } from "@/components/ProductRow";
+import { useSearch } from "@/store/search";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "expo-router";
 import { useState } from "react";
@@ -10,13 +12,15 @@ export default function Search() {
 return (
   <View style={{ flex: 1 }}>
     <TextInput value={text} onChangeText={setText} placeholder="Search" autoFocus style={{ fontSize: 16 }} />
-    {text.length >= 2 && <Results text={text} />}
+    <Results text={text.length >= 2 ? text : ""} />
   </View>
 );
 }
 
+// Empty text: RECENT and ALL, otherwise only found categories and products
 function Results({ text }: { text: string }) {
-
+    const recent = useSearch((state) => state.recent);
+    const addRecent = useSearch((state) => state.addRecent);
     const { data, isPending, error, fetchNextPage, hasNextPage, isFetching } = useInfiniteQuery({
       queryKey: ["search", text],
       queryFn: ({ pageParam }) => getSearch(text, pageParam),
@@ -38,19 +42,31 @@ function Results({ text }: { text: string }) {
     <FlatList
       ListHeaderComponent={
         <View>
+          {text === "" && recent.length > 0 && <Text>RECENT</Text>}
+          {text === "" && recent.map((item) =>
+            "price" in item
+              ? <ProductRow key={item.name} product={item} onOpen={() => addRecent(item)} />
+              : <CategoryRow key={item.name} category={item} />,
+          )}
+          {text === "" && <Text>ALL</Text>}
           {categories.map((category) => (
-            <Link key={category.id} href={`/categories/${category.id}`}>{category.name}</Link>
+            <CategoryRow key={category.id} category={category} />
           ))}
           <Text>{data.pages[0].products.total} products</Text>
         </View>
       }
       data={products}
       keyExtractor={(product) => String(product.id)}
-      renderItem={({ item }) => <ProductRow product={item} />}
+      renderItem={({ item }) => <ProductRow product={item} onOpen={() => addRecent(item)} />}
       onEndReached={() => {
         if (hasNextPage && !isFetching) fetchNextPage();
       }}
     />
   </View>
   );
+}
+
+function CategoryRow({ category }: { category: Category }) {
+  const addRecent = useSearch((state) => state.addRecent);
+  return <Link href={`/categories/${category.id}`} onPress={() => addRecent(category)}>{category.name}</Link>;
 }
