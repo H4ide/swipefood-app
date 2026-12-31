@@ -4,6 +4,7 @@ import { SetQuantity } from "@/components/SetQuantity";
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getOrders } from "@/api/requests";
+import { useSwipe } from "@/store/swipe";
 import { useUser } from "@/store/user";
 
 export default function Cart() {
@@ -24,6 +25,7 @@ function CartProducts() {
   const items = useItems();
   const total = cartTotal(items);
   const clear = useCart((state) => state.clear);
+  const reset = useSwipe((state) => state.reset);
 
   if (items.length === 0) return <Text>Cart is empty</Text>;
 
@@ -31,6 +33,7 @@ function CartProducts() {
   const checkout = () => {
     router.push(`/cart/placed?count=${items.length}&total=${total.toFixed(2)}`);
     clear();
+    reset(); // new order, swipe starts from the first card
   };
 
   return (
