@@ -1,13 +1,18 @@
 import { Button, Modal, Pressable, Text, View } from "react-native";
 import { RecModel } from "@/api/types";
+import { useSwipe } from "@/store/swipe";
 import { useUser } from "@/store/user";
 
 // Panel from the bottom, opened by the model button in Swipe
 export function ChooseModel({ models, current, onClose }: { models: RecModel[]; current: RecModel; onClose: () => void }) {
   const setModelId = useUser((state) => state.setModelId);
+  const reset = useSwipe((state) => state.reset);
 
   const choose = (id: string) => {
-    setModelId(id);
+    if (id !== current.id) {
+      setModelId(id);
+      reset(); // new model, start from the first card
+    }
     onClose();
   };
 
