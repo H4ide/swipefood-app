@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button, Text, View } from "react-native";
 import { getRecModels, getRecommendations } from "@/api/requests";
-import { LayoutCategory } from "@/api/types";
+import { LayoutCategory, Product } from "@/api/types";
 import { ChooseModel } from "@/components/ChooseModel";
-import { useCart } from "@/store/cart";
+import { useCart, useItems } from "@/store/cart";
 import { start, useSwipe } from "@/store/swipe";
 import { currentModel, useUser } from "@/store/user";
 
@@ -35,7 +35,6 @@ function Recommendations({ model }: { model: string }) {
   const swipe = useSwipe((state) => state.swipe);
   const goTo = useSwipe((state) => state.goTo);
   const reset = useSwipe((state) => state.reset);
-  const add = useCart((state) => state.add);
   const { data, isPending, error } = useQuery({
     queryKey: ["recommendations", userId, model],
     queryFn: () => getRecommendations(userId, model),
@@ -69,23 +68,11 @@ function Recommendations({ model }: { model: string }) {
   const previous = list[index - 1]; // undefined -> current is the first one
   const next = list[index + 1]; // undefined -> current is the last one
 
-  const skip = () => swipe(current.category.id);
-  const addAndSwipe = () => {
-    add(product);
-    swipe(current.category.id);
-  };
-
   return (
     <View>
       <Text>{current.category.name}</Text>
       {product ? (
-        <View>
-          <Text>{product.aisle_name}</Text>
-          <Text>{product.name}</Text>
-          <Text>${product.price.toFixed(2)}</Text>
-          <Button title="Skip" onPress={skip} />
-          <Button title="Add" onPress={addAndSwipe} />
-        </View>
+        <Card key={`${userId} ${product.id}`} product={product} onSwipe={() => swipe(current.category.id)} />
       ) : (
         <Text>Category complete</Text>
       )}
@@ -97,6 +84,34 @@ function Recommendations({ model }: { model: string }) {
       {previous && (
         <Button title={`Previous: ${previous.category.name}`} onPress={() => goTo(previous.category.id)} />
       )}
+    </View>
+  );
+}
+
+// New key -> new card, so its quantity starts from 1 again
+function Card({ product, onSwipe }: { product: Product; onSwipe: () => void }) {
+  const [quantity, setQuantity] = useState(1); // not in the cart yet, only chosen
+  const inCart = useItems().find((item) => item.product.id === product.id);
+  const add = useCart((state) => state.add);
+
+  const addAndSwipe = () => {
+    add(product, quantity);
+    onSwipe();
+  };
+
+  return (
+    <View>
+      <Text>{product.aisle_name}</Text>
+      <Text>{product.name}</Text>
+      <Text>${product.price.toFixed(2)}</Text>
+      {inCart && <Text>Already in cart: {inCart.quantity}</Text>}
+      <Button title="Skip" onPress={onSwipe} />
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Button title="-" disabled={quantity === 1} onPress={() => setQuantity(quantity - 1)} />
+        <Text>{quantity}</Text>
+        <Button title="+" onPress={() => setQuantity(quantity + 1)} />
+      </View>
+      <Button title="Add" onPress={addAndSwipe} />
     </View>
   );
 }

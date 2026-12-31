@@ -5,7 +5,7 @@ import { useUser } from "@/store/user";
 // https://github.com/pmndrs/zustand#typescript-usage
 interface Cart {
   carts: Record<number, CartItem[]>; // user id -> products in the cart
-  add: (product: Product) => void;
+  add: (product: Product, quantity?: number) => void;
   remove: (product: Product) => void;
   clear: () => void;
 }
@@ -21,14 +21,14 @@ export const useCart = create<Cart>()(
   persist(
     (set) => ({
       carts: {},
-      // if product not in cart - add it to the end, if in it - add quantity by 1 by product id in cart
+      // if product not in cart - add it to the end, if in it - increase its quantity (by 1 if not given)
       // we create new array so react knows it should redraw page.
-      add: (product) =>
+      add: (product, quantity = 1) =>
         set((state) => change(state, (items) => {
           const inCart = items.some((item) => item.product.id === product.id);
-          if (!inCart) return [...items, { product, quantity: 1 }];
+          if (!inCart) return [...items, { product, quantity }];
           return items.map((item) =>
-            item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+            item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item,
           );
         })),
       // quantity - 1, rows with 0 disappear from cart
