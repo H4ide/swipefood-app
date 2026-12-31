@@ -61,10 +61,19 @@ function Orders() {
   if (isPending) return <Text>Loading...</Text>;
   if (error) return <Text>An error has occurred: {error.message}</Text>;
   return <ScrollView>
-    {data.items.map((order) => (
-      <Link key={order.number} href={`/cart/orders/${order.number}`}>
-        Order {order.number}: {order.item_count} items, ${order.total_price.toFixed(2)}
-      </Link>
-    ))}
+    {data.items.map((order) => {
+      const more = order.item_count - order.preview.length; // preview: first two products
+      return (
+        <View key={order.number}>
+          <Link href={`/cart/orders/${order.number}`}>
+            Order {order.number}: {order.item_count} items, ${order.total_price.toFixed(2)}
+          </Link>
+          <Text>
+            {order.preview.map((product) => product.name).join(", ")}
+            {more > 0 && ` and ${more} more`}
+          </Text>
+        </View>
+      );
+    })}
   </ScrollView>;
 }
